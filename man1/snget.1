@@ -1,0 +1,71 @@
+.TH SNGET "1" "April 2026" "snget 0.1a" "snget"
+.SH NAME
+snget \- a file fetcher for "small net" protocols
+.SH SYNOPSIS
+.SY snget\ [-o\ output-file]\ {uri} 
+.YS
+
+
+.SH DESCRIPTION
+
+\fIsnget\fR is a file fetcher for "small net" protocols.  It works a
+little like 'curl' or 'wget'. \fIsnget\fR currently supports Gemini, Spartan,
+Nightfall Express, Finger, and Gopher. It handles redirections in those protocols
+that support them.
+
+.SH USAGE
+
+\fIsnget\fR takes a single URI on the command line. It uses the protocol
+specified by 'scheme' part of the URI to determine how to fetch 
+the file.
+Schemes currently
+accepted are \fIgemini://\fR, \fIgopher://\fR, \fInex://\fR, \fIfinger://\fR, 
+and \fIspartan://\fR.
+
+The meaning of the 'path' component of the URI depends on the protocol -- see
+the Protocol Notes section below for more details.
+
+Without the `-o` switch, output is to `stdout`. `snget` won't write what it
+thinks is non-text data to a terminal.
+
+.SH PROTOCOL NOTES
+
+.SS Gemini 
+
+\fIsnget\fR does not verify the server's TLS certificates in any way. So long as there
+is a certificate, it will be happy. 
+
+.SS Gopher
+
+Gopher URIs are handed to the Gopher server unmodified. Some Gopher clients use
+URIs that include additional codes that control the client behaviour; \fIsnget\fR
+will not interpret these codes correctly, and will just pass them to the
+server.
+
+If the response from the server ends with the traditional period on a line
+of its own, that line is \fBincluded\fR in the response.
+
+.SH LIMITATIONS 
+
+\fIsnget\fR only supports three levels of redirection. After that it gives up,
+and shows an error message.
+
+If the server is unresponsive, the timeout can be very long, especially with
+servers that lock down ICMP probes. 
+
+With protocols that do not indicate the document
+contents, `snget` makes a guess whether it's text, and can be written to a
+terminal. The guess won't always be correct.
+ 
+.SH EXIT CODE
+
+If \fIsnget\fR manages to retrieve a file, the exit code will be zero. In
+a failure, the exit code can be any of the usual Unix error codes
+(ENOMEM, etc), or any of the program-specific error codes, whose values
+start at 1000.
+
+Neither nex nor Gopher specify particular error codes. If there's a problem,
+it's reported in the response body. This means that the exit status will
+be zero so long as \fIsnget\fR can connect to the server, whether the
+request is for a valid document or not.
+
